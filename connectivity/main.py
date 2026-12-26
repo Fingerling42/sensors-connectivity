@@ -5,6 +5,7 @@ Main script of connectivity module. If you add a new station and/or a new feeder
 import argparse
 import json
 import logging.config
+import os
 import threading
 import time
 from threading import Timer
@@ -164,4 +165,9 @@ def run() -> None:
     parser.add_argument("config_path", type=str, help="config path")
     args = parser.parse_args()
     start_http_server(8000)
-    WorkerNode(args.config_path).spin()
+    try:
+        WorkerNode(args.config_path).spin()
+    except Exception:
+        logger.exception("Startup failed, exiting so systemd restarts the service")
+        logging.shutdown()
+        os._exit(1)
