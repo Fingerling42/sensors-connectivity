@@ -91,7 +91,7 @@ class HTTP_server(threading.Thread):
     """Servcie class to run HTTP server."""
 
     def __init__(self, port: int):
-        threading.Thread.__init__(self)
+        threading.Thread.__init__(self, daemon=True)
         self.port: int = port
 
     def run(self) -> None:

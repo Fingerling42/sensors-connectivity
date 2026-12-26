@@ -41,11 +41,25 @@ class RobonomicsFeeder(IFeeder):
             if config["robonomics"]["ipfs_provider"]
             else "/ip4/127.0.0.1/tcp/5001/http"
         )
-        self.ipfs_client = ipfshttpclient2.connect(endpoint, session=True)
+        self._ipfs_endpoint: str = endpoint
+        self._ipfs_client = None
         self.topic: str = config["robonomics"]["ipfs_topic"]
         self.seed = config["datalog"]["suri"]
 
+    @property
+    def ipfs_client(self):
+        if self._ipfs_client is None:
+            self._ipfs_client = ipfshttpclient2.connect(self._ipfs_endpoint, session=True)
+        return self._ipfs_client
+
     def _publish_to_topic(self, payload):
+        try:
+            self._publish(payload)
+        except Exception:
+            self._ipfs_client = None
+            raise
+
+    def _publish(self, payload):
 
         if int(self.ipfs_client.version()["Version"].split(".")[1]) < 11:
             return self.ipfs_client.pubsub.publish_old(self.topic, payload)

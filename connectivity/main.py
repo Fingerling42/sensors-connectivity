@@ -42,8 +42,8 @@ class WorkerNode:
         self.interval: int = self.config["general"]["publish_interval"]
         sentry_sdk.init(self.config["dev"]["sentry"])
 
-        self.stations: list = self._populate_stations()
         self.feeders: list = self._populate_feeders()
+        self.stations: list = self._populate_stations()
         self.station_data: list = []
         self.datalog_db: DatalogDB = DatalogDB(self.config["general"]["datalog_db_path"])
 
